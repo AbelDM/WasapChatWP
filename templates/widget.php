@@ -16,7 +16,7 @@ $animation    = (string) ( $settings['animation'] ?? 'pulse' );
 $gdpr_enabled = ! empty( $settings['gdpr_enabled'] );
 $show_bubble  = ! empty( $settings['show_bubble_text'] ) && '' !== trim( (string) ( $settings['bubble_text'] ?? '' ) );
 $inline_vars  = sprintf(
-	'--wcwp-primary:%1$s;--wcwp-header-bg:%2$s;--wcwp-header-text:%3$s;--wcwp-offset-x-desktop:%4$dpx;--wcwp-offset-y-desktop:%5$dpx;--wcwp-offset-x-mobile:%6$dpx;--wcwp-offset-y-mobile:%7$dpx;--wcwp-z-index:%8$d;--wcwp-title-size:%9$dpx;--wcwp-title-weight:%10$s;--wcwp-title-color:%11$s;--wcwp-subtitle-size:%12$dpx;--wcwp-subtitle-weight:%13$s;--wcwp-subtitle-color:%14$s;--wcwp-agent-title-size:%15$dpx;--wcwp-agent-title-weight:%16$s;--wcwp-agent-title-color:%17$s;--wcwp-agent-subtitle-size:%18$dpx;--wcwp-agent-subtitle-weight:%19$s;--wcwp-agent-subtitle-color:%20$s;',
+	'--wcwp-primary:%1$s;--wcwp-header-bg:%2$s;--wcwp-header-text:%3$s;--wcwp-offset-x-desktop:%4$dpx;--wcwp-offset-y-desktop:%5$dpx;--wcwp-offset-x-mobile:%6$dpx;--wcwp-offset-y-mobile:%7$dpx;--wcwp-z-index:%8$d;--wcwp-title-size:%9$dpx;--wcwp-title-weight:%10$s;--wcwp-title-color:%11$s;--wcwp-subtitle-size:%12$dpx;--wcwp-subtitle-weight:%13$s;--wcwp-subtitle-color:%14$s;--wcwp-agent-title-size:%15$dpx;--wcwp-agent-title-weight:%16$s;--wcwp-agent-title-color:%17$s;--wcwp-agent-subtitle-size:%18$dpx;--wcwp-agent-subtitle-weight:%19$s;--wcwp-agent-subtitle-color:%20$s;--wcwp-online-size:%21$dpx;--wcwp-online-weight:%22$s;--wcwp-online-color:%23$s;--wcwp-offline-size:%24$dpx;--wcwp-offline-weight:%25$s;--wcwp-offline-color:%26$s;',
 	esc_attr( (string) $settings['primary_color'] ),
 	esc_attr( (string) $settings['header_bg_color'] ),
 	esc_attr( (string) $settings['header_text_color'] ),
@@ -36,7 +36,13 @@ $inline_vars  = sprintf(
 	esc_attr( (string) $settings['agent_title_color'] ),
 	absint( $settings['agent_subtitle_size'] ),
 	esc_attr( (string) $settings['agent_subtitle_weight'] ),
-	esc_attr( (string) $settings['agent_subtitle_color'] )
+	esc_attr( (string) $settings['agent_subtitle_color'] ),
+	absint( $settings['agent_online_size'] ),
+	esc_attr( (string) $settings['agent_online_weight'] ),
+	esc_attr( (string) $settings['agent_online_color'] ),
+	absint( $settings['agent_offline_size'] ),
+	esc_attr( (string) $settings['agent_offline_weight'] ),
+	esc_attr( (string) $settings['agent_offline_color'] )
 );
 ?>
 <div id="wcwp-widget"
@@ -95,7 +101,8 @@ $inline_vars  = sprintf(
 					        data-wa-url="<?php echo esc_url( (string) $agent['wa_url'] ); ?>"
 					        data-prechat="<?php echo ! empty( $agent['use_prechat'] ) ? '1' : '0'; ?>"
 					        data-online="<?php echo $is_online ? '1' : '0'; ?>"
-					        data-next-ts="<?php echo (int) $next_ts; ?>">
+					        data-next-ts="<?php echo (int) $next_ts; ?>"
+					        data-schedule="<?php echo esc_attr( (string) ( $agent['schedule_summary'] ?? '' ) ); ?>">
 						<span class="wcwp-agent-avatar">
 							<?php if ( ! empty( $agent['avatar_url'] ) ) : ?>
 								<img src="<?php echo esc_url( (string) $agent['avatar_url'] ); ?>" alt="<?php echo esc_attr( (string) $agent['name'] ); ?>" width="44" height="44" loading="lazy" decoding="async">

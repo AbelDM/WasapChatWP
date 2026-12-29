@@ -194,6 +194,12 @@ final class Settings {
 			$output['agent_subtitle_size']    = isset( $raw['agent_subtitle_size'] ) ? max( 10, min( 22, absint( $raw['agent_subtitle_size'] ) ) ) : 12;
 			$output['agent_subtitle_weight']  = $this->sanitize_font_weight( (string) ( $raw['agent_subtitle_weight'] ?? '' ), '400' );
 			$output['agent_subtitle_color']   = $this->sanitize_hex( (string) ( $raw['agent_subtitle_color'] ?? '' ), '#6B7280' );
+			$output['agent_online_size']      = isset( $raw['agent_online_size'] ) ? max( 10, min( 20, absint( $raw['agent_online_size'] ) ) ) : 12;
+			$output['agent_online_weight']    = $this->sanitize_font_weight( (string) ( $raw['agent_online_weight'] ?? '' ), '600' );
+			$output['agent_online_color']     = $this->sanitize_hex( (string) ( $raw['agent_online_color'] ?? '' ), '#15803D' );
+			$output['agent_offline_size']     = isset( $raw['agent_offline_size'] ) ? max( 10, min( 20, absint( $raw['agent_offline_size'] ) ) ) : 12;
+			$output['agent_offline_weight']   = $this->sanitize_font_weight( (string) ( $raw['agent_offline_weight'] ?? '' ), '600' );
+			$output['agent_offline_color']    = $this->sanitize_hex( (string) ( $raw['agent_offline_color'] ?? '' ), '#B45309' );
 			$output['bubble_text']       = isset( $raw['bubble_text'] ) ? sanitize_text_field( (string) $raw['bubble_text'] ) : $defaults['bubble_text'];
 			$output['show_bubble_text']  = ! empty( $raw['show_bubble_text'] ) ? 1 : 0;
 
@@ -749,6 +755,18 @@ final class Settings {
 									'min'    => 10,
 									'max'    => 22,
 								),
+								array(
+									'label'  => __( 'Etiqueta "En línea"', 'wasapchatwp' ),
+									'prefix' => 'agent_online',
+									'min'    => 10,
+									'max'    => 20,
+								),
+								array(
+									'label'  => __( 'Etiqueta "Disponible en..." / Offline', 'wasapchatwp' ),
+									'prefix' => 'agent_offline',
+									'min'    => 10,
+									'max'    => 20,
+								),
 							);
 							?>
 							<table class="widefat striped wcwp-typo-table">
@@ -843,7 +861,8 @@ final class Settings {
 								<div>
 									<strong class="wcwp-preview-agent-title"><?php esc_html_e( 'Agente de muestra', 'wasapchatwp' ); ?></strong>
 									<span class="wcwp-preview-agent-subtitle"><?php esc_html_e( 'Soporte y Ventas', 'wasapchatwp' ); ?></span>
-									<small><?php esc_html_e( 'En línea', 'wasapchatwp' ); ?></small>
+									<small class="wcwp-preview-agent-online"><?php esc_html_e( 'En línea', 'wasapchatwp' ); ?></small>
+									<small class="wcwp-preview-agent-offline"><?php esc_html_e( 'Disponible en 2 horas y 15 minutos', 'wasapchatwp' ); ?></small>
 								</div>
 							</div>
 						</div>

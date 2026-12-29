@@ -21,6 +21,8 @@
 		const subtitleEl = stage.querySelector('.wcwp-preview-subtitle');
 		const agentTitleEl = stage.querySelector('.wcwp-preview-agent-title');
 		const agentSubEl = stage.querySelector('.wcwp-preview-agent-subtitle');
+		const agentOnlineEl = stage.querySelector('.wcwp-preview-agent-online');
+		const agentOfflineEl = stage.querySelector('.wcwp-preview-agent-offline');
 		const bubbleLabel = stage.querySelector('.wcwp-preview-bubble-label');
 		const fab = stage.querySelector('.wcwp-preview-fab');
 
@@ -58,6 +60,16 @@
 				agentSubEl.style.fontSize = (getVal('agent_subtitle_size') || '12') + 'px';
 				agentSubEl.style.fontWeight = getVal('agent_subtitle_weight') || '400';
 				agentSubEl.style.color = getVal('agent_subtitle_color') || '#6B7280';
+			}
+			if (agentOnlineEl) {
+				agentOnlineEl.style.fontSize = (getVal('agent_online_size') || '12') + 'px';
+				agentOnlineEl.style.fontWeight = getVal('agent_online_weight') || '600';
+				agentOnlineEl.style.color = getVal('agent_online_color') || '#15803D';
+			}
+			if (agentOfflineEl) {
+				agentOfflineEl.style.fontSize = (getVal('agent_offline_size') || '12') + 'px';
+				agentOfflineEl.style.fontWeight = getVal('agent_offline_weight') || '600';
+				agentOfflineEl.style.color = getVal('agent_offline_color') || '#B45309';
 			}
 			if (bubbleLabel) {
 				bubbleLabel.textContent = getVal('bubble_text');

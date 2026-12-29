@@ -152,7 +152,8 @@ final class Shortcodes {
 			   data-agent-name="<?php echo esc_attr( (string) $agent['name'] ); ?>"
 			   data-source="shortcode_list"
 			   data-online="<?php echo $is_online ? '1' : '0'; ?>"
-			   data-next-ts="<?php echo (int) $next_ts; ?>">
+			   data-next-ts="<?php echo (int) $next_ts; ?>"
+			   data-schedule="<?php echo esc_attr( (string) ( $agent['schedule_summary'] ?? '' ) ); ?>">
 				<span class="wcwp-agent-avatar">
 					<?php if ( ! empty( $agent['avatar_url'] ) ) : ?>
 						<img src="<?php echo esc_url( (string) $agent['avatar_url'] ); ?>" alt="<?php echo esc_attr( (string) $agent['name'] ); ?>" width="44" height="44" loading="lazy" decoding="async">

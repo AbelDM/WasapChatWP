@@ -115,6 +115,7 @@ final class Frontend {
 					/* translators: %s: Nombre del agente. */
 					'offlineGeneric'  => __( '%s no está disponible en este momento. Por favor, inténtalo más tarde.', 'wasapchatwp' ),
 					'offlineTitle'    => __( 'Agente no disponible', 'wasapchatwp' ),
+					'scheduleHeading' => __( 'Horario de atención', 'wasapchatwp' ),
 					'closeAlert'      => __( 'Entendido', 'wasapchatwp' ),
 				),
 			)

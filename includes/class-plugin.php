@@ -133,6 +133,12 @@ final class Plugin {
 			'agent_subtitle_size'      => 12,
 			'agent_subtitle_weight'    => '400',
 			'agent_subtitle_color'     => '#6B7280',
+			'agent_online_size'        => 12,
+			'agent_online_weight'      => '600',
+			'agent_online_color'       => '#15803D',
+			'agent_offline_size'       => 12,
+			'agent_offline_weight'     => '600',
+			'agent_offline_color'      => '#B45309',
 			'bubble_text'              => __( '¿Necesitas ayuda?', 'wasapchatwp' ),
 			'show_bubble_text'         => 1,
 			'animation'                => 'pulse',
@@ -378,6 +384,7 @@ final class Plugin {
 			'is_online'         => $availability['is_online'],
 			'next_available_ts' => $availability['next_available_ts'],
 			'status_label'      => $availability['status_label'],
+			'schedule_summary'  => 'schedule' === $status_mode ? self::format_schedule_summary( $schedule ) : '',
 			'btn_label'         => $btn_label,
 			'btn_style'         => $btn_style,
 			'btn_bg_color'      => $btn_bg_color,
@@ -497,6 +504,65 @@ final class Plugin {
 		}
 
 		return $shifts;
+	}
+
+	/**
+	 * Genera un resumen legible del horario semanal agrupando días consecutivos con el mismo horario.
+	 *
+	 * @param array<string, mixed> $schedule Horario semanal.
+	 */
+	public static function format_schedule_summary( array $schedule ): string {
+		$day_labels = array(
+			'mon' => __( 'Lun', 'wasapchatwp' ),
+			'tue' => __( 'Mar', 'wasapchatwp' ),
+			'wed' => __( 'Mié', 'wasapchatwp' ),
+			'thu' => __( 'Jue', 'wasapchatwp' ),
+			'fri' => __( 'Vie', 'wasapchatwp' ),
+			'sat' => __( 'Sáb', 'wasapchatwp' ),
+			'sun' => __( 'Dom', 'wasapchatwp' ),
+		);
+
+		$ordered_keys = array_keys( $day_labels );
+		$groups       = array();
+		$prev_pos     = -2;
+
+		foreach ( $ordered_keys as $pos => $key ) {
+			if ( empty( $schedule[ $key ]['enabled'] ) ) {
+				continue;
+			}
+			$shifts = self::extract_day_shifts( $schedule[ $key ] );
+			if ( empty( $shifts ) ) {
+				continue;
+			}
+			$hours_str = implode(
+				' / ',
+				array_map(
+					static fn( array $s ): string => $s[0] . ' - ' . $s[1],
+					$shifts
+				)
+			);
+			$label    = $day_labels[ $key ];
+			$last_idx = count( $groups ) - 1;
+
+			if ( $last_idx >= 0 && $groups[ $last_idx ]['hours'] === $hours_str && $pos === $prev_pos + 1 ) {
+				$groups[ $last_idx ]['end'] = $label;
+			} else {
+				$groups[] = array(
+					'start' => $label,
+					'end'   => $label,
+					'hours' => $hours_str,
+				);
+			}
+			$prev_pos = $pos;
+		}
+
+		$lines = array();
+		foreach ( $groups as $g ) {
+			$day_range = $g['start'] === $g['end'] ? $g['start'] : $g['start'] . '–' . $g['end'];
+			$lines[]   = $day_range . ': ' . $g['hours'];
+		}
+
+		return implode( "\n", $lines );
 	}
 
 	/**

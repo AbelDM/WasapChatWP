@@ -41,7 +41,8 @@ $inline_css   = sprintf(
 	   data-agent-name="<?php echo esc_attr( (string) $agent['name'] ); ?>"
 	   data-source="<?php echo esc_attr( $source ); ?>"
 	   data-online="<?php echo $is_online ? '1' : '0'; ?>"
-	   data-next-ts="<?php echo (int) $next_ts; ?>">
+	   data-next-ts="<?php echo (int) $next_ts; ?>"
+	   data-schedule="<?php echo esc_attr( (string) ( $agent['schedule_summary'] ?? '' ) ); ?>">
 		<?php if ( $show_icon ) : ?>
 			<span class="wcwp-btn-icon <?php echo $is_shortcode ? 'wcwp-btn-icon-lg' : ''; ?>" aria-hidden="true">
 				<?php if ( $is_shortcode && ! empty( $agent['avatar_url'] ) ) : ?>

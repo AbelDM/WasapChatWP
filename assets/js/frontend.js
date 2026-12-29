@@ -113,7 +113,7 @@
 	/**
 	 * Muestra un aviso modal accesible cuando el usuario intenta contactar a un agente Offline.
 	 */
-	const showOfflineAlert = (agentName, nextTs) => {
+	const showOfflineAlert = (agentName, nextTs, scheduleSummary) => {
 		const existing = document.getElementById('wcwp-offline-alert');
 		if (existing) existing.remove();
 
@@ -152,6 +152,34 @@
 		msg.className = 'wcwp-offline-text';
 		msg.textContent = bodyText;
 
+		card.appendChild(icon);
+		card.appendChild(title);
+		card.appendChild(msg);
+
+		const cleanSchedule = (scheduleSummary || '').trim();
+		if (cleanSchedule) {
+			const schedBox = document.createElement('div');
+			schedBox.className = 'wcwp-offline-schedule';
+
+			const schedTitle = document.createElement('p');
+			schedTitle.className = 'wcwp-offline-schedule-title';
+			schedTitle.textContent = i18n.scheduleHeading || 'Horario de atención';
+
+			const schedList = document.createElement('ul');
+			schedList.className = 'wcwp-offline-schedule-list';
+			cleanSchedule.split('\n').forEach((line) => {
+				const trimmed = line.trim();
+				if (!trimmed) return;
+				const li = document.createElement('li');
+				li.textContent = trimmed;
+				schedList.appendChild(li);
+			});
+
+			schedBox.appendChild(schedTitle);
+			schedBox.appendChild(schedList);
+			card.appendChild(schedBox);
+		}
+
 		const btn = document.createElement('button');
 		btn.type = 'button';
 		btn.className = 'wcwp-offline-close';
@@ -171,9 +199,6 @@
 		});
 		document.addEventListener('keydown', onEsc);
 
-		card.appendChild(icon);
-		card.appendChild(title);
-		card.appendChild(msg);
 		card.appendChild(btn);
 		overlay.appendChild(card);
 		document.body.appendChild(overlay);
@@ -387,7 +412,8 @@
 				if (isElementOffline(card)) {
 					showOfflineAlert(
 						card.getAttribute('data-agent-name') || '',
-						parseInt(card.getAttribute('data-next-ts') || '0', 10)
+						parseInt(card.getAttribute('data-next-ts') || '0', 10),
+						card.getAttribute('data-schedule') || ''
 					);
 					return;
 				}
@@ -563,7 +589,8 @@
 					e.preventDefault();
 					showOfflineAlert(
 						btn.getAttribute('data-agent-name') || '',
-						parseInt(btn.getAttribute('data-next-ts') || '0', 10)
+						parseInt(btn.getAttribute('data-next-ts') || '0', 10),
+						btn.getAttribute('data-schedule') || ''
 					);
 					return;
 				}
