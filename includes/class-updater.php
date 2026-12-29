@@ -106,20 +106,25 @@ final class Updater {
 		$php_ok      = empty( $remote->requires_php ) || version_compare( PHP_VERSION, (string) $remote->requires_php, '>=' );
 		$download_ok = wp_http_validate_url( (string) $remote->download_url );
 
-		if ( $is_newer && $wp_ok && $php_ok && $download_ok ) {
-			$item               = new \stdClass();
-			$item->slug         = 'wasapchatwp';
-			$item->plugin       = WCWP_PLUGIN_BASENAME;
-			$item->new_version  = sanitize_text_field( (string) $remote->version );
-			$item->url          = esc_url_raw( (string) ( $remote->homepage ?? 'https://github.com/AbelDM/WasapChatWP' ) );
-			$item->package      = esc_url_raw( (string) $remote->download_url );
-			$item->tested       = sanitize_text_field( (string) ( $remote->tested ?? '' ) );
-			$item->requires     = sanitize_text_field( (string) ( $remote->requires ?? '' ) );
-			$item->requires_php = sanitize_text_field( (string) ( $remote->requires_php ?? '' ) );
+		$icons = $this->get_plugin_icons( $remote );
 
+		$item               = new \stdClass();
+		$item->slug         = 'wasapchatwp';
+		$item->plugin       = WCWP_PLUGIN_BASENAME;
+		$item->new_version  = sanitize_text_field( (string) $remote->version );
+		$item->url          = esc_url_raw( (string) ( $remote->homepage ?? 'https://github.com/AbelDM/WasapChatWP' ) );
+		$item->package      = esc_url_raw( (string) $remote->download_url );
+		$item->tested       = sanitize_text_field( (string) ( $remote->tested ?? '' ) );
+		$item->requires     = sanitize_text_field( (string) ( $remote->requires ?? '' ) );
+		$item->requires_php = sanitize_text_field( (string) ( $remote->requires_php ?? '' ) );
+		$item->icons        = $icons;
+
+		if ( $is_newer && $wp_ok && $php_ok && $download_ok ) {
 			$transient->response[ WCWP_PLUGIN_BASENAME ] = $item;
+			unset( $transient->no_update[ WCWP_PLUGIN_BASENAME ] );
 		} else {
 			unset( $transient->response[ WCWP_PLUGIN_BASENAME ] );
+			$transient->no_update[ WCWP_PLUGIN_BASENAME ] = $item;
 		}
 
 		return $transient;
@@ -154,6 +159,7 @@ final class Updater {
 		$info->requires_php  = sanitize_text_field( (string) ( $remote->requires_php ?? '8.1' ) );
 		$info->last_updated  = sanitize_text_field( (string) ( $remote->last_updated ?? '' ) );
 		$info->download_link = esc_url_raw( (string) $remote->download_url );
+		$info->icons         = $this->get_plugin_icons( $remote );
 		$info->sections      = array();
 
 		if ( isset( $remote->sections ) && is_object( $remote->sections ) ) {
@@ -193,10 +199,39 @@ final class Updater {
 		$links[] = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( $check_url ),
-			esc_html__( 'Buscar actualización', 'wasapchatwp' )
+			esc_html__( 'Buscar actualizaciones', 'wasapchatwp' )
 		);
 
 		return $links;
+	}
+
+	/**
+	 * Devuelve el mapa de íconos del plugin para WordPress (plugins.php, update-core.php y modal).
+	 *
+	 * @param object $remote Manifiesto remoto.
+	 * @return array<string, string>
+	 */
+	private function get_plugin_icons( object $remote ): array {
+		$fallback = esc_url_raw( WCWP_PLUGIN_URL . 'assets/images/icon.svg' );
+
+		if ( isset( $remote->icons ) && is_object( $remote->icons ) ) {
+			$icons = array();
+			foreach ( array( 'svg', '2x', '1x', 'default' ) as $size ) {
+				if ( ! empty( $remote->icons->$size ) && wp_http_validate_url( (string) $remote->icons->$size ) ) {
+					$icons[ $size ] = esc_url_raw( (string) $remote->icons->$size );
+				}
+			}
+			if ( ! empty( $icons ) ) {
+				return $icons;
+			}
+		}
+
+		return array(
+			'svg'     => $fallback,
+			'1x'      => $fallback,
+			'2x'      => $fallback,
+			'default' => $fallback,
+		);
 	}
 
 	/**

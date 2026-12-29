@@ -2,7 +2,7 @@
 
 Plugin profesional de chat y botón flotante de WhatsApp multi-agente para **WordPress 6.4+** y **WooCommerce 8.0+ (HPOS)**, diseñado con arquitectura OOP PSR-4, rendimiento optimizado sin jQuery y seguridad endurecida.
 
-- **Versión:** `1.0.0`
+- **Versión:** `1.0.1`
 - **Autor:** Abel Daza
 - **Soporte / Contacto WhatsApp:** [+51 994447715](https://wa.me/51994447715)
 - **Requisitos:** WordPress 6.4+, PHP 8.1+, WooCommerce 8.0+ (opcional, compatible con HPOS)
@@ -60,7 +60,7 @@ Plugin profesional de chat y botón flotante de WhatsApp multi-agente para **Wor
 
 ## Instalación
 
-1. Descarga el archivo `wasapchatwp-1.0.0.zip` desde [wp-plugins-updates](https://github.com/AbelDM/wp-plugins-updates/tree/main/wasapchatwp) o clona este repositorio.
+1. Descarga el archivo `wasapchatwp-1.0.1.zip` desde [Releases](https://github.com/AbelDM/WasapChatWP/releases) o [wp-plugins-updates](https://github.com/AbelDM/wp-plugins-updates/tree/main/wasapchatwp).
 2. En WordPress ve a **Plugins → Añadir nuevo → Subir plugin**, selecciona el ZIP y actívalo.
 3. Crea tu primer agente en **WasapChatWP → Agentes** y personaliza el widget desde **WasapChatWP → Ajustes**.
 
@@ -71,7 +71,7 @@ Plugin profesional de chat y botón flotante de WhatsApp multi-agente para **Wor
 WasapChatWP incluye un sistema nativo de actualizaciones automáticas conectado al repositorio central [`AbelDM/wp-plugins-updates`](https://github.com/AbelDM/wp-plugins-updates):
 
 - Manifiesto remoto: `https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/wasapchatwp/info.json`
-- Comprobación automática en segundo plano (caché de 12 horas) y enlace manual **Buscar actualización** en la lista de plugins (`plugins.php`) y en **WasapChatWP → Soporte / Info**.
+- Comprobación automática en segundo plano (caché de 12 horas) y enlace manual **Buscar actualizaciones** en la lista de plugins (`plugins.php`) y en **WasapChatWP → Soporte / Info**.
 
 ---
 

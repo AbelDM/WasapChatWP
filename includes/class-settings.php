@@ -61,13 +61,17 @@ final class Settings {
 	 * Registra el menú principal y submenús de WasapChatWP.
 	 */
 	public function register_menus(): void {
+		$menu_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="black"><path d="M12 2a10 10 0 0 0-8.66 15l-1.3 4.76 4.88-1.28A10 10 0 1 0 12 2zm5.19 14.12c-.22.62-1.28 1.18-1.78 1.25-.46.07-1.04.1-1.68-.11-.39-.13-.89-.3-1.54-.58-2.7-1.17-4.46-3.9-4.6-4.08-.13-.18-1.1-1.46-1.1-2.79 0-1.33.7-1.98.94-2.25.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.23.54.77 1.87.84 2.01.07.14.11.3.02.48-.09.18-.14.29-.27.45-.13.15-.28.34-.4.46-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.87 1.03.92 1.9 1.21 2.17 1.34.27.13.43.11.58-.07.16-.18.67-.78.85-1.05.18-.27.36-.22.61-.13.25.09 1.57.74 1.84.88.27.13.45.2.52.31.06.12.06.66-.16 1.28z"/></svg>';
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+		$menu_icon = 'data:image/svg+xml;base64,' . base64_encode( $menu_svg );
+
 		add_menu_page(
 			__( 'WasapChatWP', 'wasapchatwp' ),
 			__( 'WasapChatWP', 'wasapchatwp' ),
 			'manage_options',
 			'wasapchatwp',
 			array( $this, 'render_page' ),
-			'dashicons-format-chat',
+			$menu_icon,
 			58
 		);
 
@@ -459,7 +463,7 @@ final class Settings {
 		<div class="wrap wcwp-admin-wrap">
 			<header class="wcwp-admin-header">
 				<div class="wcwp-brand">
-					<span class="wcwp-brand-icon" aria-hidden="true">💬</span>
+					<img class="wcwp-brand-icon" src="<?php echo esc_url( WCWP_PLUGIN_URL . 'assets/images/icon.svg' ); ?>" alt="WasapChatWP" width="44" height="44">
 					<div>
 						<h1><?php esc_html_e( 'WasapChatWP', 'wasapchatwp' ); ?> <span class="wcwp-ver">v<?php echo esc_html( WCWP_VERSION ); ?></span></h1>
 						<p><?php esc_html_e( 'Chat multi-agente de WhatsApp de alto rendimiento para WordPress y WooCommerce.', 'wasapchatwp' ); ?></p>
@@ -1065,7 +1069,7 @@ final class Settings {
 						<?php esc_html_e( 'Contactar soporte por WhatsApp', 'wasapchatwp' ); ?>
 					</a>
 					<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=wcwp_check_update' ), 'wcwp_check_update', 'wcwp_update_nonce' ) ); ?>" class="button" style="margin-left:6px;">
-						<?php esc_html_e( 'Buscar actualización ahora', 'wasapchatwp' ); ?>
+						<?php esc_html_e( 'Buscar actualizaciones', 'wasapchatwp' ); ?>
 					</a>
 				</p>
 			</div>
