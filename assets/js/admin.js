@@ -19,6 +19,8 @@
 		const header = stage.querySelector('.wcwp-preview-header');
 		const titleEl = stage.querySelector('.wcwp-preview-title');
 		const subtitleEl = stage.querySelector('.wcwp-preview-subtitle');
+		const agentTitleEl = stage.querySelector('.wcwp-preview-agent-title');
+		const agentSubEl = stage.querySelector('.wcwp-preview-agent-subtitle');
 		const bubbleLabel = stage.querySelector('.wcwp-preview-bubble-label');
 		const fab = stage.querySelector('.wcwp-preview-fab');
 
@@ -37,9 +39,25 @@
 			}
 			if (titleEl) {
 				titleEl.textContent = getVal('header_title');
+				titleEl.style.fontSize = (getVal('header_title_size') || '16') + 'px';
+				titleEl.style.fontWeight = getVal('header_title_weight') || '700';
+				titleEl.style.color = getVal('header_title_color') || getVal('header_text_color') || '#FFFFFF';
 			}
 			if (subtitleEl) {
 				subtitleEl.textContent = getVal('header_subtitle');
+				subtitleEl.style.fontSize = (getVal('header_subtitle_size') || '12') + 'px';
+				subtitleEl.style.fontWeight = getVal('header_subtitle_weight') || '400';
+				subtitleEl.style.color = getVal('header_subtitle_color') || getVal('header_text_color') || '#FFFFFF';
+			}
+			if (agentTitleEl) {
+				agentTitleEl.style.fontSize = (getVal('agent_title_size') || '14') + 'px';
+				agentTitleEl.style.fontWeight = getVal('agent_title_weight') || '700';
+				agentTitleEl.style.color = getVal('agent_title_color') || '#1F2937';
+			}
+			if (agentSubEl) {
+				agentSubEl.style.fontSize = (getVal('agent_subtitle_size') || '12') + 'px';
+				agentSubEl.style.fontWeight = getVal('agent_subtitle_weight') || '400';
+				agentSubEl.style.color = getVal('agent_subtitle_color') || '#6B7280';
 			}
 			if (bubbleLabel) {
 				bubbleLabel.textContent = getVal('bubble_text');

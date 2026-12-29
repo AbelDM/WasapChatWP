@@ -16,7 +16,7 @@ $animation    = (string) ( $settings['animation'] ?? 'pulse' );
 $gdpr_enabled = ! empty( $settings['gdpr_enabled'] );
 $show_bubble  = ! empty( $settings['show_bubble_text'] ) && '' !== trim( (string) ( $settings['bubble_text'] ?? '' ) );
 $inline_vars  = sprintf(
-	'--wcwp-primary:%1$s;--wcwp-header-bg:%2$s;--wcwp-header-text:%3$s;--wcwp-offset-x-desktop:%4$dpx;--wcwp-offset-y-desktop:%5$dpx;--wcwp-offset-x-mobile:%6$dpx;--wcwp-offset-y-mobile:%7$dpx;--wcwp-z-index:%8$d;',
+	'--wcwp-primary:%1$s;--wcwp-header-bg:%2$s;--wcwp-header-text:%3$s;--wcwp-offset-x-desktop:%4$dpx;--wcwp-offset-y-desktop:%5$dpx;--wcwp-offset-x-mobile:%6$dpx;--wcwp-offset-y-mobile:%7$dpx;--wcwp-z-index:%8$d;--wcwp-title-size:%9$dpx;--wcwp-title-weight:%10$s;--wcwp-title-color:%11$s;--wcwp-subtitle-size:%12$dpx;--wcwp-subtitle-weight:%13$s;--wcwp-subtitle-color:%14$s;--wcwp-agent-title-size:%15$dpx;--wcwp-agent-title-weight:%16$s;--wcwp-agent-title-color:%17$s;--wcwp-agent-subtitle-size:%18$dpx;--wcwp-agent-subtitle-weight:%19$s;--wcwp-agent-subtitle-color:%20$s;',
 	esc_attr( (string) $settings['primary_color'] ),
 	esc_attr( (string) $settings['header_bg_color'] ),
 	esc_attr( (string) $settings['header_text_color'] ),
@@ -24,7 +24,19 @@ $inline_vars  = sprintf(
 	absint( $settings['offset_y_desktop'] ),
 	absint( $settings['offset_x_mobile'] ),
 	absint( $settings['offset_y_mobile'] ),
-	absint( $settings['z_index'] )
+	absint( $settings['z_index'] ),
+	absint( $settings['header_title_size'] ),
+	esc_attr( (string) $settings['header_title_weight'] ),
+	esc_attr( (string) $settings['header_title_color'] ),
+	absint( $settings['header_subtitle_size'] ),
+	esc_attr( (string) $settings['header_subtitle_weight'] ),
+	esc_attr( (string) $settings['header_subtitle_color'] ),
+	absint( $settings['agent_title_size'] ),
+	esc_attr( (string) $settings['agent_title_weight'] ),
+	esc_attr( (string) $settings['agent_title_color'] ),
+	absint( $settings['agent_subtitle_size'] ),
+	esc_attr( (string) $settings['agent_subtitle_weight'] ),
+	esc_attr( (string) $settings['agent_subtitle_color'] )
 );
 ?>
 <div id="wcwp-widget"

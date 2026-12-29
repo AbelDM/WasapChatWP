@@ -3,7 +3,7 @@
  * Plugin Name:       WasapChatWP
  * Plugin URI:        https://github.com/AbelDM/WasapChatWP
  * Description:       Plugin profesional de chat y botón flotante de WhatsApp multi-agente para WordPress y WooCommerce, con horarios en tiempo real, captura de leads, analítica y rendimiento optimizado sin jQuery.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Abel Daza
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WCWP_VERSION', '1.0.2' );
+define( 'WCWP_VERSION', '1.0.3' );
 define( 'WCWP_PLUGIN_FILE', __FILE__ );
 define( 'WCWP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WCWP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

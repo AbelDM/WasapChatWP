@@ -313,9 +313,13 @@ final class Agents_CPT {
 				<label><strong><?php esc_html_e( 'Vista previa del botón shortcode', 'wasapchatwp' ); ?></strong></label>
 				<div class="wcwp-btn-preview-box">
 					<span id="wcwp-agent-btn-preview"
-					      class="wcwp-admin-sc-btn wcwp-admin-sc-<?php echo esc_attr( $btn_style ); ?>"
-					      style="background-color:<?php echo esc_attr( $btn_bg_color ); ?>;color:<?php echo esc_attr( $btn_text_color ); ?>;border-color:<?php echo esc_attr( $btn_bg_color ); ?>;">
-						<span class="wcwp-admin-sc-main">
+					      class="wcwp-admin-sc-btn wcwp-admin-sc-<?php echo esc_attr( $btn_style ); ?> <?php echo ! empty( $agent['is_online'] ) ? 'is-online' : 'is-offline'; ?>"
+					      style="background-color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_bg_color : '#9ca3af' ); ?>;color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_text_color : '#f9fafb' ); ?>;border-color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_bg_color : '#9ca3af' ); ?>;">
+						<?php if ( ! empty( $agent['avatar_url'] ) ) : ?>
+							<img src="<?php echo esc_url( (string) $agent['avatar_url'] ); ?>" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.8);<?php echo empty( $agent['is_online'] ) ? 'filter:grayscale(85%);' : ''; ?>">
+						<?php endif; ?>
+						<span class="wcwp-admin-sc-main" style="flex-direction:column;align-items:flex-start;gap:2px;">
+							<small style="opacity:0.9;"><?php echo esc_html( '' !== trim( (string) $agent['name'] ) ? (string) $agent['name'] : __( 'Nombre del agente', 'wasapchatwp' ) ); ?></small>
 							<strong data-btn-preview-label><?php echo esc_html( '' !== $btn_label ? $btn_label : __( 'Chatear ahora', 'wasapchatwp' ) ); ?></strong>
 							<span class="wcwp-admin-sc-status <?php echo ! empty( $agent['is_online'] ) ? 'is-online' : 'is-offline'; ?>">
 								<?php echo ! empty( $agent['is_online'] ) ? esc_html__( 'Online', 'wasapchatwp' ) : esc_html__( 'Offline', 'wasapchatwp' ); ?>

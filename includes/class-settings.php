@@ -177,11 +177,23 @@ final class Settings {
 			$output['offset_y_desktop']  = isset( $raw['offset_y_desktop'] ) ? min( 200, absint( $raw['offset_y_desktop'] ) ) : 24;
 			$output['offset_x_mobile']   = isset( $raw['offset_x_mobile'] ) ? min( 120, absint( $raw['offset_x_mobile'] ) ) : 16;
 			$output['offset_y_mobile']   = isset( $raw['offset_y_mobile'] ) ? min( 120, absint( $raw['offset_y_mobile'] ) ) : 16;
-			$output['primary_color']     = $this->sanitize_hex( (string) ( $raw['primary_color'] ?? '' ), $defaults['primary_color'] );
-			$output['header_bg_color']   = $this->sanitize_hex( (string) ( $raw['header_bg_color'] ?? '' ), $defaults['header_bg_color'] );
-			$output['header_text_color'] = $this->sanitize_hex( (string) ( $raw['header_text_color'] ?? '' ), $defaults['header_text_color'] );
-			$output['header_title']      = isset( $raw['header_title'] ) ? sanitize_text_field( (string) $raw['header_title'] ) : $defaults['header_title'];
-			$output['header_subtitle']   = isset( $raw['header_subtitle'] ) ? sanitize_text_field( (string) $raw['header_subtitle'] ) : $defaults['header_subtitle'];
+			$output['primary_color']          = $this->sanitize_hex( (string) ( $raw['primary_color'] ?? '' ), $defaults['primary_color'] );
+			$output['header_bg_color']        = $this->sanitize_hex( (string) ( $raw['header_bg_color'] ?? '' ), $defaults['header_bg_color'] );
+			$output['header_text_color']      = $this->sanitize_hex( (string) ( $raw['header_text_color'] ?? '' ), $defaults['header_text_color'] );
+			$output['header_title']           = isset( $raw['header_title'] ) ? sanitize_text_field( (string) $raw['header_title'] ) : $defaults['header_title'];
+			$output['header_subtitle']        = isset( $raw['header_subtitle'] ) ? sanitize_text_field( (string) $raw['header_subtitle'] ) : $defaults['header_subtitle'];
+			$output['header_title_size']      = isset( $raw['header_title_size'] ) ? max( 11, min( 32, absint( $raw['header_title_size'] ) ) ) : 16;
+			$output['header_title_weight']    = $this->sanitize_font_weight( (string) ( $raw['header_title_weight'] ?? '' ), '700' );
+			$output['header_title_color']     = $this->sanitize_hex( (string) ( $raw['header_title_color'] ?? '' ), $output['header_text_color'] );
+			$output['header_subtitle_size']   = isset( $raw['header_subtitle_size'] ) ? max( 10, min( 24, absint( $raw['header_subtitle_size'] ) ) ) : 12;
+			$output['header_subtitle_weight'] = $this->sanitize_font_weight( (string) ( $raw['header_subtitle_weight'] ?? '' ), '400' );
+			$output['header_subtitle_color']  = $this->sanitize_hex( (string) ( $raw['header_subtitle_color'] ?? '' ), $output['header_text_color'] );
+			$output['agent_title_size']       = isset( $raw['agent_title_size'] ) ? max( 11, min( 26, absint( $raw['agent_title_size'] ) ) ) : 14;
+			$output['agent_title_weight']     = $this->sanitize_font_weight( (string) ( $raw['agent_title_weight'] ?? '' ), '700' );
+			$output['agent_title_color']      = $this->sanitize_hex( (string) ( $raw['agent_title_color'] ?? '' ), '#1F2937' );
+			$output['agent_subtitle_size']    = isset( $raw['agent_subtitle_size'] ) ? max( 10, min( 22, absint( $raw['agent_subtitle_size'] ) ) ) : 12;
+			$output['agent_subtitle_weight']  = $this->sanitize_font_weight( (string) ( $raw['agent_subtitle_weight'] ?? '' ), '400' );
+			$output['agent_subtitle_color']   = $this->sanitize_hex( (string) ( $raw['agent_subtitle_color'] ?? '' ), '#6B7280' );
 			$output['bubble_text']       = isset( $raw['bubble_text'] ) ? sanitize_text_field( (string) $raw['bubble_text'] ) : $defaults['bubble_text'];
 			$output['show_bubble_text']  = ! empty( $raw['show_bubble_text'] ) ? 1 : 0;
 
@@ -280,6 +292,14 @@ final class Settings {
 	private function sanitize_hex( string $color, string $fallback ): string {
 		$hex = sanitize_hex_color( $color );
 		return is_string( $hex ) && '' !== $hex ? $hex : $fallback;
+	}
+
+	/**
+	 * Sanitiza grosor tipográfico permitido.
+	 */
+	private function sanitize_font_weight( string $weight, string $fallback ): string {
+		$allowed = array( '300', '400', '500', '600', '700', '800' );
+		return in_array( $weight, $allowed, true ) ? $weight : $fallback;
 	}
 
 	/**
@@ -694,6 +714,79 @@ final class Settings {
 						<td><input type="text" id="wcwp_header_subtitle" name="wcwp_settings[header_subtitle]" value="<?php echo esc_attr( (string) $s['header_subtitle'] ); ?>" class="regular-text" data-preview="header_subtitle"></td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'Tipografía del Widget', 'wasapchatwp' ); ?></th>
+						<td>
+							<?php
+							$weights = array(
+								'400' => __( 'Normal (400)', 'wasapchatwp' ),
+								'500' => __( 'Medio (500)', 'wasapchatwp' ),
+								'600' => __( 'Semi-negrita (600)', 'wasapchatwp' ),
+								'700' => __( 'Negrita (700)', 'wasapchatwp' ),
+								'800' => __( 'Extra negrita (800)', 'wasapchatwp' ),
+							);
+							$typo_rows = array(
+								array(
+									'label'  => __( 'Título del widget', 'wasapchatwp' ),
+									'prefix' => 'header_title',
+									'min'    => 11,
+									'max'    => 32,
+								),
+								array(
+									'label'  => __( 'Subtítulo del widget', 'wasapchatwp' ),
+									'prefix' => 'header_subtitle',
+									'min'    => 10,
+									'max'    => 24,
+								),
+								array(
+									'label'  => __( 'Nombre del agente', 'wasapchatwp' ),
+									'prefix' => 'agent_title',
+									'min'    => 11,
+									'max'    => 26,
+								),
+								array(
+									'label'  => __( 'Subtítulo / Cargo del agente', 'wasapchatwp' ),
+									'prefix' => 'agent_subtitle',
+									'min'    => 10,
+									'max'    => 22,
+								),
+							);
+							?>
+							<table class="widefat striped wcwp-typo-table">
+								<thead>
+									<tr>
+										<th><?php esc_html_e( 'Elemento', 'wasapchatwp' ); ?></th>
+										<th><?php esc_html_e( 'Tamaño (px)', 'wasapchatwp' ); ?></th>
+										<th><?php esc_html_e( 'Grosor', 'wasapchatwp' ); ?></th>
+										<th><?php esc_html_e( 'Color', 'wasapchatwp' ); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php foreach ( $typo_rows as $row ) : ?>
+										<?php
+										$p = $row['prefix'];
+										?>
+										<tr>
+											<td><strong><?php echo esc_html( $row['label'] ); ?></strong></td>
+											<td>
+												<input type="number" min="<?php echo (int) $row['min']; ?>" max="<?php echo (int) $row['max']; ?>" name="wcwp_settings[<?php echo esc_attr( $p . '_size' ); ?>]" value="<?php echo esc_attr( (string) $s[ $p . '_size' ] ); ?>" class="small-text" data-preview="<?php echo esc_attr( $p . '_size' ); ?>">
+											</td>
+											<td>
+												<select name="wcwp_settings[<?php echo esc_attr( $p . '_weight' ); ?>]" data-preview="<?php echo esc_attr( $p . '_weight' ); ?>">
+													<?php foreach ( $weights as $w_val => $w_label ) : ?>
+														<option value="<?php echo esc_attr( $w_val ); ?>" <?php selected( (string) $s[ $p . '_weight' ], $w_val ); ?>><?php echo esc_html( $w_label ); ?></option>
+													<?php endforeach; ?>
+												</select>
+											</td>
+											<td>
+												<input type="color" name="wcwp_settings[<?php echo esc_attr( $p . '_color' ); ?>]" value="<?php echo esc_attr( (string) $s[ $p . '_color' ] ); ?>" data-preview="<?php echo esc_attr( $p . '_color' ); ?>">
+											</td>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="wcwp_bubble_text"><?php esc_html_e( 'Texto junto a la burbuja', 'wasapchatwp' ); ?></label></th>
 						<td>
 							<input type="text" id="wcwp_bubble_text" name="wcwp_settings[bubble_text]" value="<?php echo esc_attr( (string) $s['bubble_text'] ); ?>" class="regular-text" data-preview="bubble_text">
@@ -748,7 +841,8 @@ final class Settings {
 							<div class="wcwp-preview-agent">
 								<span class="wcwp-preview-avatar">A</span>
 								<div>
-									<strong><?php esc_html_e( 'Agente de muestra', 'wasapchatwp' ); ?></strong>
+									<strong class="wcwp-preview-agent-title"><?php esc_html_e( 'Agente de muestra', 'wasapchatwp' ); ?></strong>
+									<span class="wcwp-preview-agent-subtitle"><?php esc_html_e( 'Soporte y Ventas', 'wasapchatwp' ); ?></span>
 									<small><?php esc_html_e( 'En línea', 'wasapchatwp' ); ?></small>
 								</div>
 							</div>
