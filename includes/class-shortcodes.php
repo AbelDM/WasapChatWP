@@ -23,19 +23,22 @@ final class Shortcodes {
 	}
 
 	/**
-	 * Shortcode [wcwp_button id="123" style="solid|outline" text="Chatear ahora" align="left|center|right" message="" show_icon="1"].
+	 * Shortcode [wcwp_button id="123" style="round|square|solid|outline" text="" align="left|center|right" bg="" color="" message="" show_icon="1" show_status="1"].
 	 *
 	 * @param array<string, mixed>|string $atts Atributos del shortcode.
 	 */
 	public function shortcode_button( $atts ): string {
 		$atts = shortcode_atts(
 			array(
-				'id'        => 0,
-				'style'     => 'solid',
-				'text'      => __( 'Chatear ahora', 'wasapchatwp' ),
-				'align'     => 'left',
-				'message'   => '',
-				'show_icon' => '1',
+				'id'          => 0,
+				'style'       => '',
+				'text'        => '',
+				'align'       => 'left',
+				'bg'          => '',
+				'color'       => '',
+				'message'     => '',
+				'show_icon'   => '1',
+				'show_status' => '1',
 			),
 			is_array( $atts ) ? $atts : array(),
 			'wcwp_button'
@@ -61,15 +64,32 @@ final class Shortcodes {
 			? (string) $atts['message']
 			: ( '' !== trim( (string) $agent['message'] ) ? (string) $agent['message'] : (string) $settings['default_message'] );
 
+		// Aplica Button Style configurado en el agente si el shortcode no lo sobrescribe.
+		$btn_text  = '' !== trim( (string) $atts['text'] )
+			? (string) $atts['text']
+			: ( '' !== trim( (string) ( $agent['btn_label'] ?? '' ) ) ? (string) $agent['btn_label'] : __( 'Chatear ahora', 'wasapchatwp' ) );
+		$btn_style = '' !== trim( (string) $atts['style'] )
+			? (string) $atts['style']
+			: ( '' !== trim( (string) ( $agent['btn_style'] ?? '' ) ) ? (string) $agent['btn_style'] : 'round' );
+		$btn_bg    = '' !== trim( (string) $atts['bg'] )
+			? (string) $atts['bg']
+			: (string) ( $agent['btn_bg_color'] ?? '' );
+		$btn_color = '' !== trim( (string) $atts['color'] )
+			? (string) $atts['color']
+			: (string) ( $agent['btn_text_color'] ?? '' );
+
 		return self::render_button(
 			array(
-				'agent'     => $agent,
-				'text'      => (string) $atts['text'],
-				'style'     => (string) $atts['style'],
-				'align'     => (string) $atts['align'],
-				'message'   => Plugin::replace_dynamic_vars( $raw_msg ),
-				'show_icon' => '0' !== (string) $atts['show_icon'],
-				'source'    => 'shortcode',
+				'agent'       => $agent,
+				'text'        => $btn_text,
+				'style'       => $btn_style,
+				'align'       => (string) $atts['align'],
+				'bg_color'    => $btn_bg,
+				'text_color'  => $btn_color,
+				'message'     => Plugin::replace_dynamic_vars( $raw_msg ),
+				'show_icon'   => '0' !== (string) $atts['show_icon'],
+				'show_status' => '0' !== (string) $atts['show_status'],
+				'source'      => 'shortcode',
 			)
 		);
 	}
@@ -157,13 +177,20 @@ final class Shortcodes {
 
 		Frontend::enqueue_assets();
 
-		$style     = in_array( (string) ( $args['style'] ?? 'solid' ), array( 'solid', 'outline' ), true ) ? (string) $args['style'] : 'solid';
-		$align     = in_array( (string) ( $args['align'] ?? 'left' ), array( 'left', 'center', 'right' ), true ) ? (string) $args['align'] : 'left';
-		$text      = '' !== trim( (string) ( $args['text'] ?? '' ) ) ? (string) $args['text'] : __( 'Chatear ahora', 'wasapchatwp' );
-		$message   = (string) ( $args['message'] ?? '' );
-		$show_icon = ! isset( $args['show_icon'] ) || (bool) $args['show_icon'];
-		$source    = sanitize_key( (string) ( $args['source'] ?? 'button' ) );
-		$wa_url    = Plugin::build_wa_url( (string) $agent['wa_phone'], $message );
+		$allowed_styles = array( 'round', 'square', 'solid', 'outline' );
+		$style          = in_array( (string) ( $args['style'] ?? 'round' ), $allowed_styles, true ) ? (string) $args['style'] : 'round';
+		$align          = in_array( (string) ( $args['align'] ?? 'left' ), array( 'left', 'center', 'right' ), true ) ? (string) $args['align'] : 'left';
+		$text           = '' !== trim( (string) ( $args['text'] ?? '' ) ) ? (string) $args['text'] : __( 'Chatear ahora', 'wasapchatwp' );
+		$message        = (string) ( $args['message'] ?? '' );
+		$show_icon      = ! isset( $args['show_icon'] ) || (bool) $args['show_icon'];
+		$show_status    = ! empty( $args['show_status'] );
+		$source         = sanitize_key( (string) ( $args['source'] ?? 'button' ) );
+		$settings       = Plugin::get_settings();
+		$bg_raw         = sanitize_hex_color( (string) ( $args['bg_color'] ?? '' ) );
+		$text_raw       = sanitize_hex_color( (string) ( $args['text_color'] ?? '' ) );
+		$bg_color       = is_string( $bg_raw ) && '' !== $bg_raw ? $bg_raw : (string) $settings['primary_color'];
+		$text_color     = is_string( $text_raw ) && '' !== $text_raw ? $text_raw : '#FFFFFF';
+		$wa_url         = Plugin::build_wa_url( (string) $agent['wa_phone'], $message );
 
 		if ( '' === $wa_url ) {
 			return '';

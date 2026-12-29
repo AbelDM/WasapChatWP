@@ -15,9 +15,21 @@ $position     = ( 'left' === ( $settings['position'] ?? 'right' ) ) ? 'left' : '
 $animation    = (string) ( $settings['animation'] ?? 'pulse' );
 $gdpr_enabled = ! empty( $settings['gdpr_enabled'] );
 $show_bubble  = ! empty( $settings['show_bubble_text'] ) && '' !== trim( (string) ( $settings['bubble_text'] ?? '' ) );
+$inline_vars  = sprintf(
+	'--wcwp-primary:%1$s;--wcwp-header-bg:%2$s;--wcwp-header-text:%3$s;--wcwp-offset-x-desktop:%4$dpx;--wcwp-offset-y-desktop:%5$dpx;--wcwp-offset-x-mobile:%6$dpx;--wcwp-offset-y-mobile:%7$dpx;--wcwp-z-index:%8$d;',
+	esc_attr( (string) $settings['primary_color'] ),
+	esc_attr( (string) $settings['header_bg_color'] ),
+	esc_attr( (string) $settings['header_text_color'] ),
+	absint( $settings['offset_x_desktop'] ),
+	absint( $settings['offset_y_desktop'] ),
+	absint( $settings['offset_x_mobile'] ),
+	absint( $settings['offset_y_mobile'] ),
+	absint( $settings['z_index'] )
+);
 ?>
 <div id="wcwp-widget"
      class="wcwp-widget wcwp-pos-<?php echo esc_attr( $position ); ?>"
+     style="<?php echo esc_attr( $inline_vars ); ?>"
      data-wcwp-widget
      data-position="<?php echo esc_attr( $position ); ?>"
      aria-live="polite">

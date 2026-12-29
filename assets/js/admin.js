@@ -188,8 +188,56 @@
 		});
 	};
 
+	/**
+	 * Vista previa en vivo del metabox Button Style en el editor de agentes.
+	 */
+	const initAgentButtonPreview = () => {
+		const preview = document.getElementById('wcwp-agent-btn-preview');
+		if (!preview) {
+			return;
+		}
+
+		const labelOut = preview.querySelector('[data-btn-preview-label]');
+		const inputs = document.querySelectorAll('[data-btn-preview]');
+
+		const update = () => {
+			const labelIn = document.querySelector('[data-btn-preview="label"]');
+			const styleIn = document.querySelector('[data-btn-preview="style"]');
+			const bgIn = document.querySelector('[data-btn-preview="bg"]');
+			const colorIn = document.querySelector('[data-btn-preview="color"]');
+
+			const style = styleIn ? styleIn.value : 'round';
+			const bg = bgIn ? bgIn.value : '#25D366';
+			const color = colorIn ? colorIn.value : '#FFFFFF';
+
+			if (labelOut && labelIn) {
+				labelOut.textContent = labelIn.value.trim() || 'Chatear ahora';
+			}
+
+			preview.classList.remove('wcwp-admin-sc-round', 'wcwp-admin-sc-square', 'wcwp-admin-sc-outline');
+			preview.classList.add('wcwp-admin-sc-' + style);
+
+			if (style === 'outline') {
+				preview.style.backgroundColor = 'transparent';
+				preview.style.color = bg;
+				preview.style.borderColor = bg;
+			} else {
+				preview.style.backgroundColor = bg;
+				preview.style.color = color;
+				preview.style.borderColor = bg;
+			}
+		};
+
+		inputs.forEach((el) => {
+			el.addEventListener('input', update);
+			el.addEventListener('change', update);
+		});
+		update();
+	};
+
 	document.addEventListener('DOMContentLoaded', () => {
 		initLivePreview();
+		initAgentButtonPreview();
 		initMediaUploaders();
 		initWebhookTest();
 	});

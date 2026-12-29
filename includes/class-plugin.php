@@ -319,6 +319,14 @@ final class Plugin {
 		$in_rr         = get_post_meta( $id, '_wcwp_in_round_robin', true );
 		$schedule      = get_post_meta( $id, '_wcwp_schedule', true );
 		$target_langs  = (string) get_post_meta( $id, '_wcwp_languages', true );
+		$btn_label     = (string) get_post_meta( $id, '_wcwp_btn_label', true );
+		$btn_style     = (string) get_post_meta( $id, '_wcwp_btn_style', true );
+		$btn_bg_color  = (string) get_post_meta( $id, '_wcwp_btn_bg_color', true );
+		$btn_txt_color = (string) get_post_meta( $id, '_wcwp_btn_text_color', true );
+
+		if ( '' === $btn_style ) {
+			$btn_style = 'round';
+		}
 
 		if ( '' === $status_mode ) {
 			$status_mode = 'always';
@@ -358,6 +366,10 @@ final class Plugin {
 			'is_online'         => $availability['is_online'],
 			'next_available_ts' => $availability['next_available_ts'],
 			'status_label'      => $availability['status_label'],
+			'btn_label'         => $btn_label,
+			'btn_style'         => $btn_style,
+			'btn_bg_color'      => $btn_bg_color,
+			'btn_text_color'    => $btn_txt_color,
 		);
 	}
 

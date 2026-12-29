@@ -102,6 +102,15 @@ final class Agents_CPT {
 		);
 
 		add_meta_box(
+			'wcwp_agent_button_style',
+			__( 'Button Style (Estilo del Botón Shortcode)', 'wasapchatwp' ),
+			array( $this, 'render_button_style_metabox' ),
+			'wcwp_agent',
+			'normal',
+			'high'
+		);
+
+		add_meta_box(
 			'wcwp_agent_schedule',
 			__( 'Horarios de Disponibilidad (Turnos Partidos)', 'wasapchatwp' ),
 			array( $this, 'render_schedule_metabox' ),
@@ -252,6 +261,74 @@ final class Agents_CPT {
 	}
 
 	/**
+	 * Renderiza el metabox Button Style (solo aplica al botón shortcode de este agente).
+	 */
+	public function render_button_style_metabox( \WP_Post $post ): void {
+		$btn_label      = (string) get_post_meta( $post->ID, '_wcwp_btn_label', true );
+		$btn_style      = (string) get_post_meta( $post->ID, '_wcwp_btn_style', true );
+		$btn_bg_color   = (string) get_post_meta( $post->ID, '_wcwp_btn_bg_color', true );
+		$btn_text_color = (string) get_post_meta( $post->ID, '_wcwp_btn_text_color', true );
+
+		if ( '' === $btn_style ) {
+			$btn_style = 'round';
+		}
+		if ( '' === $btn_bg_color ) {
+			$btn_bg_color = '#25D366';
+		}
+		if ( '' === $btn_text_color ) {
+			$btn_text_color = '#FFFFFF';
+		}
+
+		$agent = Plugin::format_agent( $post );
+		?>
+		<p class="description">
+			<?php esc_html_e( 'Esta configuración aplica únicamente al botón generado con el shortcode de este agente (ej. [wcwp_button id="..."]).', 'wasapchatwp' ); ?>
+		</p>
+		<div class="wcwp-metabox-grid" style="margin-top:12px;">
+			<p class="wcwp-field">
+				<label for="wcwp_btn_label"><strong><?php esc_html_e( 'Button Label (Texto del botón)', 'wasapchatwp' ); ?></strong></label>
+				<input type="text" id="wcwp_btn_label" name="wcwp_btn_label" value="<?php echo esc_attr( $btn_label ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'Ej. ¿Necesitas ayuda? Chatea conmigo', 'wasapchatwp' ); ?>" data-btn-preview="label">
+			</p>
+
+			<p class="wcwp-field">
+				<label for="wcwp_btn_style"><strong><?php esc_html_e( 'Button Style (Forma del botón)', 'wasapchatwp' ); ?></strong></label>
+				<select id="wcwp_btn_style" name="wcwp_btn_style" data-btn-preview="style">
+					<option value="round" <?php selected( $btn_style, 'round' ); ?>><?php esc_html_e( 'Redondeado (Round / Pill)', 'wasapchatwp' ); ?></option>
+					<option value="square" <?php selected( $btn_style, 'square' ); ?>><?php esc_html_e( 'Cuadrado (Square)', 'wasapchatwp' ); ?></option>
+					<option value="outline" <?php selected( $btn_style, 'outline' ); ?>><?php esc_html_e( 'Contorno (Outline)', 'wasapchatwp' ); ?></option>
+				</select>
+			</p>
+
+			<p class="wcwp-field">
+				<label for="wcwp_btn_bg_color"><strong><?php esc_html_e( 'Button Background Color', 'wasapchatwp' ); ?></strong></label>
+				<input type="color" id="wcwp_btn_bg_color" name="wcwp_btn_bg_color" value="<?php echo esc_attr( $btn_bg_color ); ?>" data-btn-preview="bg">
+			</p>
+
+			<p class="wcwp-field">
+				<label for="wcwp_btn_text_color"><strong><?php esc_html_e( 'Button Text Color', 'wasapchatwp' ); ?></strong></label>
+				<input type="color" id="wcwp_btn_text_color" name="wcwp_btn_text_color" value="<?php echo esc_attr( $btn_text_color ); ?>" data-btn-preview="color">
+			</p>
+
+			<div class="wcwp-field wcwp-field-full">
+				<label><strong><?php esc_html_e( 'Vista previa del botón shortcode', 'wasapchatwp' ); ?></strong></label>
+				<div class="wcwp-btn-preview-box">
+					<span id="wcwp-agent-btn-preview"
+					      class="wcwp-admin-sc-btn wcwp-admin-sc-<?php echo esc_attr( $btn_style ); ?>"
+					      style="background-color:<?php echo esc_attr( $btn_bg_color ); ?>;color:<?php echo esc_attr( $btn_text_color ); ?>;border-color:<?php echo esc_attr( $btn_bg_color ); ?>;">
+						<span class="wcwp-admin-sc-main">
+							<strong data-btn-preview-label><?php echo esc_html( '' !== $btn_label ? $btn_label : __( 'Chatear ahora', 'wasapchatwp' ) ); ?></strong>
+							<span class="wcwp-admin-sc-status <?php echo ! empty( $agent['is_online'] ) ? 'is-online' : 'is-offline'; ?>">
+								<?php echo ! empty( $agent['is_online'] ) ? esc_html__( 'Online', 'wasapchatwp' ) : esc_html__( 'Offline', 'wasapchatwp' ); ?>
+							</span>
+						</span>
+					</span>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Renderiza el metabox de horarios semanales con soporte de turnos partidos.
 	 */
 	public function render_schedule_metabox( \WP_Post $post ): void {
@@ -330,7 +407,7 @@ final class Agents_CPT {
 			echo '<p>' . esc_html__( 'Guarda el agente para generar su shortcode.', 'wasapchatwp' ) . '</p>';
 			return;
 		}
-		$shortcode = sprintf( '[wcwp_button id="%d" style="solid" text="%s"]', (int) $post->ID, esc_attr__( 'Chatear ahora', 'wasapchatwp' ) );
+		$shortcode = sprintf( '[wcwp_button id="%d"]', (int) $post->ID );
 		?>
 		<p><?php esc_html_e( 'Usa este shortcode en cualquier página, entrada o widget:', 'wasapchatwp' ); ?></p>
 		<input type="text" readonly class="widefat code" value="<?php echo esc_attr( $shortcode ); ?>" onclick="this.select();">
@@ -392,6 +469,23 @@ final class Agents_CPT {
 				's2_end'   => $this->sanitize_time( (string) ( $row['s2_end'] ?? '' ) ),
 			);
 		}
+
+		$allowed_btn_style = array( 'round', 'square', 'outline' );
+		$btn_style         = isset( $_POST['wcwp_btn_style'] ) ? sanitize_key( wp_unslash( $_POST['wcwp_btn_style'] ) ) : 'round';
+		if ( ! in_array( $btn_style, $allowed_btn_style, true ) ) {
+			$btn_style = 'round';
+		}
+
+		$btn_label      = isset( $_POST['wcwp_btn_label'] ) ? sanitize_text_field( wp_unslash( $_POST['wcwp_btn_label'] ) ) : '';
+		$btn_bg_raw     = isset( $_POST['wcwp_btn_bg_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['wcwp_btn_bg_color'] ) ) : '';
+		$btn_text_raw   = isset( $_POST['wcwp_btn_text_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['wcwp_btn_text_color'] ) ) : '';
+		$btn_bg_color   = is_string( $btn_bg_raw ) && '' !== $btn_bg_raw ? $btn_bg_raw : '#25D366';
+		$btn_text_color = is_string( $btn_text_raw ) && '' !== $btn_text_raw ? $btn_text_raw : '#FFFFFF';
+
+		update_post_meta( $post_id, '_wcwp_btn_label', $btn_label );
+		update_post_meta( $post_id, '_wcwp_btn_style', $btn_style );
+		update_post_meta( $post_id, '_wcwp_btn_bg_color', $btn_bg_color );
+		update_post_meta( $post_id, '_wcwp_btn_text_color', $btn_text_color );
 
 		update_post_meta( $post_id, '_wcwp_role', $role );
 		update_post_meta( $post_id, '_wcwp_country_code', $country_code );

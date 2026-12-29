@@ -414,5 +414,6 @@
 	document.addEventListener('DOMContentLoaded', () => {
 		initWidget();
 		initInlineButtons();
+		initCountdowns(document);
 	});
 })();
