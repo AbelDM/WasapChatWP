@@ -2,7 +2,7 @@
 
 Plugin profesional de chat y botón flotante de WhatsApp multi-agente para **WordPress 6.4+** y **WooCommerce 8.0+ (HPOS)**, diseñado con arquitectura OOP PSR-4, rendimiento optimizado sin jQuery y seguridad endurecida.
 
-- **Versión:** `1.0.3`
+- **Versión:** `1.0.4`
 - **Autor:** Abel Daza
 - **Soporte / Contacto WhatsApp:** [+51 994447715](https://wa.me/51994447715)
 - **Requisitos:** WordPress 6.4+, PHP 8.1+, WooCommerce 8.0+ (opcional, compatible con HPOS)
@@ -60,7 +60,7 @@ Plugin profesional de chat y botón flotante de WhatsApp multi-agente para **Wor
 
 ## Instalación
 
-1. Descarga el archivo `wasapchatwp-1.0.3.zip` desde [Releases](https://github.com/AbelDM/WasapChatWP/releases) o [wp-plugins-updates](https://github.com/AbelDM/wp-plugins-updates/tree/main/wasapchatwp).
+1. Descarga el archivo `wasapchatwp-1.0.4.zip` desde [Releases](https://github.com/AbelDM/WasapChatWP/releases) o [wp-plugins-updates](https://github.com/AbelDM/wp-plugins-updates/tree/main/wasapchatwp).
 2. En WordPress ve a **Plugins → Añadir nuevo → Subir plugin**, selecciona el ZIP y actívalo.
 3. Crea tu primer agente en **WasapChatWP → Agentes** y personaliza el widget desde **WasapChatWP → Ajustes**.
 

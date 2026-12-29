@@ -314,7 +314,7 @@ final class Agents_CPT {
 				<div class="wcwp-btn-preview-box">
 					<span id="wcwp-agent-btn-preview"
 					      class="wcwp-admin-sc-btn wcwp-admin-sc-<?php echo esc_attr( $btn_style ); ?> <?php echo ! empty( $agent['is_online'] ) ? 'is-online' : 'is-offline'; ?>"
-					      style="background-color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_bg_color : '#9ca3af' ); ?>;color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_text_color : '#f9fafb' ); ?>;border-color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_bg_color : '#9ca3af' ); ?>;">
+					      style="background-color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_bg_color : '#f1f5f9' ); ?>;color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_text_color : '#1e293b' ); ?>;border-color:<?php echo esc_attr( ! empty( $agent['is_online'] ) ? $btn_bg_color : '#cbd5e1' ); ?>;<?php echo empty( $agent['is_online'] ) ? 'border-style:dashed;' : ''; ?>">
 						<?php if ( ! empty( $agent['avatar_url'] ) ) : ?>
 							<img src="<?php echo esc_url( (string) $agent['avatar_url'] ); ?>" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.8);<?php echo empty( $agent['is_online'] ) ? 'filter:grayscale(85%);' : ''; ?>">
 						<?php endif; ?>

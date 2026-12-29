@@ -110,6 +110,12 @@ final class Frontend {
 					'fillRequired'    => __( 'Por favor, completa los campos obligatorios.', 'wasapchatwp' ),
 					'invalidEmail'    => __( 'Introduce un correo electrónico válido.', 'wasapchatwp' ),
 					'sending'         => __( 'Conectando...', 'wasapchatwp' ),
+					/* translators: 1: Nombre del agente, 2: Tiempo restante. */
+					'offlineWait'     => __( '%1$s no está disponible en este momento. %2$s.', 'wasapchatwp' ),
+					/* translators: %s: Nombre del agente. */
+					'offlineGeneric'  => __( '%s no está disponible en este momento. Por favor, inténtalo más tarde.', 'wasapchatwp' ),
+					'offlineTitle'    => __( 'Agente no disponible', 'wasapchatwp' ),
+					'closeAlert'      => __( 'Entendido', 'wasapchatwp' ),
 				),
 			)
 		);
@@ -245,6 +251,16 @@ final class Frontend {
 			$picked = Plugin::pick_round_robin_agent( $filtered );
 			return $picked ? array( $picked ) : array();
 		}
+
+		// Ordena mostrando siempre primero los agentes Online (conservando el orden relativo).
+		usort(
+			$filtered,
+			static function ( array $a, array $b ): int {
+				$a_on = ! empty( $a['is_online'] ) ? 1 : 0;
+				$b_on = ! empty( $b['is_online'] ) ? 1 : 0;
+				return $b_on <=> $a_on;
+			}
+		);
 
 		return $filtered;
 	}

@@ -117,6 +117,14 @@ final class Shortcodes {
 			return '';
 		}
 
+		// Ordena mostrando siempre primero los agentes Online.
+		usort(
+			$agents,
+			static function ( array $a, array $b ): int {
+				return ( ! empty( $b['is_online'] ) ? 1 : 0 ) <=> ( ! empty( $a['is_online'] ) ? 1 : 0 );
+			}
+		);
+
 		Frontend::enqueue_assets();
 
 		$cols     = max( 1, min( 3, absint( $atts['columns'] ) ) );
@@ -128,10 +136,12 @@ final class Shortcodes {
 		}
 		echo '<div class="wcwp-agents-grid wcwp-agents-grid-' . (int) $cols . '">';
 		foreach ( $agents as $agent ) {
-			$raw_msg = '' !== trim( (string) $agent['message'] ) ? (string) $agent['message'] : (string) $settings['default_message'];
-			$wa_url  = Plugin::build_wa_url( (string) $agent['wa_phone'], Plugin::replace_dynamic_vars( $raw_msg ) );
-			$initial = mb_strtoupper( mb_substr( (string) $agent['name'], 0, 1 ) );
-			$cls     = ! empty( $agent['is_online'] ) ? 'is-online' : 'is-offline';
+			$raw_msg   = '' !== trim( (string) $agent['message'] ) ? (string) $agent['message'] : (string) $settings['default_message'];
+			$wa_url    = Plugin::build_wa_url( (string) $agent['wa_phone'], Plugin::replace_dynamic_vars( $raw_msg ) );
+			$initial   = mb_strtoupper( mb_substr( (string) $agent['name'], 0, 1 ) );
+			$is_online = ! empty( $agent['is_online'] );
+			$next_ts   = absint( $agent['next_available_ts'] ?? 0 );
+			$cls       = $is_online ? 'is-online' : 'is-offline';
 			?>
 			<a href="<?php echo esc_url( $wa_url ); ?>"
 			   target="_blank"
@@ -140,7 +150,9 @@ final class Shortcodes {
 			   data-wcwp-button
 			   data-agent-id="<?php echo (int) $agent['id']; ?>"
 			   data-agent-name="<?php echo esc_attr( (string) $agent['name'] ); ?>"
-			   data-source="shortcode_list">
+			   data-source="shortcode_list"
+			   data-online="<?php echo $is_online ? '1' : '0'; ?>"
+			   data-next-ts="<?php echo (int) $next_ts; ?>">
 				<span class="wcwp-agent-avatar">
 					<?php if ( ! empty( $agent['avatar_url'] ) ) : ?>
 						<img src="<?php echo esc_url( (string) $agent['avatar_url'] ); ?>" alt="<?php echo esc_attr( (string) $agent['name'] ); ?>" width="44" height="44" loading="lazy" decoding="async">

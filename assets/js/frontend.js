@@ -86,6 +86,118 @@
 	};
 
 	/**
+	 * Formatea el tiempo restante hasta un timestamp Unix.
+	 */
+	const formatRemainingTime = (targetSec) => {
+		const i18n = cfg.i18n || {};
+		const nowSec = Math.floor(Date.now() / 1000);
+		const diff = targetSec - nowSec;
+		if (diff <= 0) {
+			return '';
+		}
+		const totalMinutes = Math.ceil(diff / 60);
+		const hours = Math.floor(totalMinutes / 60);
+		const minutes = totalMinutes % 60;
+
+		if (hours > 0) {
+			const tpl = i18n.availableInHm || 'Disponible en %1$d horas y %2$d minutos';
+			return tpl.replace('%1$d', String(hours)).replace('%2$d', String(minutes));
+		}
+		if (minutes > 1) {
+			const tpl = i18n.availableInM || 'Disponible en %d minutos';
+			return tpl.replace('%d', String(minutes));
+		}
+		return i18n.availableSoon || 'Disponible en menos de 1 minuto';
+	};
+
+	/**
+	 * Muestra un aviso modal accesible cuando el usuario intenta contactar a un agente Offline.
+	 */
+	const showOfflineAlert = (agentName, nextTs) => {
+		const existing = document.getElementById('wcwp-offline-alert');
+		if (existing) existing.remove();
+
+		const i18n = cfg.i18n || {};
+		const name = agentName || 'Este agente';
+		const waitText = nextTs > 0 ? formatRemainingTime(nextTs) : '';
+		let bodyText = '';
+
+		if (waitText) {
+			const tpl = i18n.offlineWait || '%1$s no está disponible en este momento. %2$s.';
+			bodyText = tpl.replace('%1$s', name).replace('%2$s', waitText);
+		} else {
+			const tpl = i18n.offlineGeneric || '%s no está disponible en este momento. Por favor, inténtalo más tarde.';
+			bodyText = tpl.replace('%s', name);
+		}
+
+		const overlay = document.createElement('div');
+		overlay.id = 'wcwp-offline-alert';
+		overlay.className = 'wcwp-offline-alert';
+		overlay.setAttribute('role', 'alertdialog');
+		overlay.setAttribute('aria-modal', 'true');
+
+		const card = document.createElement('div');
+		card.className = 'wcwp-offline-card';
+
+		const icon = document.createElement('div');
+		icon.className = 'wcwp-offline-icon';
+		icon.setAttribute('aria-hidden', 'true');
+		icon.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+
+		const title = document.createElement('h4');
+		title.className = 'wcwp-offline-title';
+		title.textContent = i18n.offlineTitle || 'Agente no disponible';
+
+		const msg = document.createElement('p');
+		msg.className = 'wcwp-offline-text';
+		msg.textContent = bodyText;
+
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'wcwp-offline-close';
+		btn.textContent = i18n.closeAlert || 'Entendido';
+
+		const close = () => {
+			overlay.remove();
+			document.removeEventListener('keydown', onEsc);
+		};
+		const onEsc = (ev) => {
+			if (ev.key === 'Escape') close();
+		};
+
+		btn.addEventListener('click', close);
+		overlay.addEventListener('click', (ev) => {
+			if (ev.target === overlay) close();
+		});
+		document.addEventListener('keydown', onEsc);
+
+		card.appendChild(icon);
+		card.appendChild(title);
+		card.appendChild(msg);
+		card.appendChild(btn);
+		overlay.appendChild(card);
+		document.body.appendChild(overlay);
+		btn.focus();
+	};
+
+	/**
+	 * Verifica si un elemento de agente sigue offline en el instante del clic.
+	 */
+	const isElementOffline = (el) => {
+		if (el.getAttribute('data-online') !== '0') {
+			return false;
+		}
+		const nextTs = parseInt(el.getAttribute('data-next-ts') || '0', 10);
+		if (nextTs > 0 && Math.floor(Date.now() / 1000) >= nextTs) {
+			el.setAttribute('data-online', '1');
+			el.classList.remove('is-offline');
+			el.classList.add('is-online');
+			return false;
+		}
+		return true;
+	};
+
+	/**
 	 * Actualiza los contadores regresivos de disponibilidad en tiempo real.
 	 */
 	const initCountdowns = (root) => {
@@ -106,22 +218,16 @@
 					node.classList.remove('is-offline');
 					node.classList.add('is-online');
 					node.removeAttribute('data-wcwp-countdown');
+					const parent = node.closest('[data-online="0"]');
+					if (parent) {
+						parent.setAttribute('data-online', '1');
+						parent.classList.remove('is-offline');
+						parent.classList.add('is-online');
+					}
 					return;
 				}
 
-				const totalMinutes = Math.ceil(diff / 60);
-				const hours = Math.floor(totalMinutes / 60);
-				const minutes = totalMinutes % 60;
-
-				if (hours > 0) {
-					const tpl = i18n.availableInHm || 'Disponible en %1$d horas y %2$d minutos';
-					node.textContent = tpl.replace('%1$d', String(hours)).replace('%2$d', String(minutes));
-				} else if (minutes > 1) {
-					const tpl = i18n.availableInM || 'Disponible en %d minutos';
-					node.textContent = tpl.replace('%d', String(minutes));
-				} else {
-					node.textContent = i18n.availableSoon || 'Disponible en menos de 1 minuto';
-				}
+				node.textContent = formatRemainingTime(targetSec);
 			});
 		};
 
@@ -182,11 +288,53 @@
 
 		let activeAgent = null;
 		let isOpen = false;
+		const bubbleLabel = widget.querySelector('.wcwp-bubble-label');
+		let bubbleTimer = null;
+		let bubbleHovered = false;
+
+		const scheduleBubbleCycle = (visibleNow) => {
+			if (!bubbleLabel) return;
+			if (bubbleTimer) window.clearTimeout(bubbleTimer);
+			if (isOpen) {
+				bubbleLabel.classList.add('is-hidden');
+				return;
+			}
+			if (visibleNow) {
+				bubbleLabel.classList.remove('is-hidden');
+				bubbleTimer = window.setTimeout(() => {
+					if (!bubbleHovered && !isOpen) {
+						scheduleBubbleCycle(false);
+					} else {
+						scheduleBubbleCycle(true);
+					}
+				}, 5000);
+			} else {
+				bubbleLabel.classList.add('is-hidden');
+				bubbleTimer = window.setTimeout(() => {
+					if (!isOpen) scheduleBubbleCycle(true);
+				}, 6000);
+			}
+		};
+
+		if (bubbleLabel) {
+			bubbleLabel.classList.add('is-hidden');
+			bubbleLabel.addEventListener('mouseenter', () => {
+				bubbleHovered = true;
+				bubbleLabel.classList.remove('is-hidden');
+			});
+			bubbleLabel.addEventListener('mouseleave', () => {
+				bubbleHovered = false;
+			});
+			window.setTimeout(() => {
+				if (!isOpen) scheduleBubbleCycle(true);
+			}, 2000);
+		}
 
 		const openPopup = () => {
 			if (!popup || isOpen) return;
 			popup.hidden = false;
 			isOpen = true;
+			if (bubbleLabel) bubbleLabel.classList.add('is-hidden');
 			toggles.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
 		};
 
@@ -195,6 +343,11 @@
 			popup.hidden = true;
 			isOpen = false;
 			toggles.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+			if (bubbleLabel) {
+				window.setTimeout(() => {
+					if (!isOpen) scheduleBubbleCycle(true);
+				}, 4000);
+			}
 		};
 
 		toggles.forEach((btn) => {
@@ -231,6 +384,13 @@
 
 		widget.querySelectorAll('[data-wcwp-agent]').forEach((card) => {
 			card.addEventListener('click', () => {
+				if (isElementOffline(card)) {
+					showOfflineAlert(
+						card.getAttribute('data-agent-name') || '',
+						parseInt(card.getAttribute('data-next-ts') || '0', 10)
+					);
+					return;
+				}
 				if (!checkGdpr()) return;
 
 				const agentData = {
@@ -394,11 +554,20 @@
 	};
 
 	/**
-	 * Tracking para botones inline (shortcodes, WooCommerce, bloque Gutenberg).
+	 * Tracking y control Offline para botones inline (shortcodes, WooCommerce, bloque Gutenberg).
 	 */
 	const initInlineButtons = () => {
 		document.querySelectorAll('[data-wcwp-button]').forEach((btn) => {
-			btn.addEventListener('click', () => {
+			btn.addEventListener('click', (e) => {
+				if (isElementOffline(btn)) {
+					e.preventDefault();
+					showOfflineAlert(
+						btn.getAttribute('data-agent-name') || '',
+						parseInt(btn.getAttribute('data-next-ts') || '0', 10)
+					);
+					return;
+				}
+
 				const payload = {
 					event_type: 'click',
 					agent_id: parseInt(btn.getAttribute('data-agent-id') || '0', 10),

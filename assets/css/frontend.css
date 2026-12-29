@@ -99,7 +99,15 @@
 	line-height: 1.3 !important;
 	cursor: pointer !important;
 	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
-	transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+	opacity: 1 !important;
+	transform: translateY(0) scale(1) !important;
+	transition: opacity 0.45s ease, transform 0.45s ease, box-shadow 0.2s ease !important;
+}
+
+#wcwp-widget.wcwp-widget button.wcwp-bubble-label.is-hidden {
+	opacity: 0 !important;
+	transform: translateY(6px) scale(0.95) !important;
+	pointer-events: none !important;
 }
 
 #wcwp-widget.wcwp-widget button.wcwp-bubble-label:hover {
@@ -595,31 +603,57 @@
 	gap: 14px !important;
 }
 
-/* Estado Offline: botón opaco / gris para indicar indisponibilidad */
+/* Estado Offline: diseño sutil, moderno y de alto contraste para lectura clara */
 .wcwp-btn-wrap a.wcwp-btn.is-offline {
-	background: #9ca3af !important;
-	background-color: #9ca3af !important;
-	border-color: #9ca3af !important;
-	color: #f9fafb !important;
-	opacity: 0.88 !important;
-	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1) !important;
+	background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%) !important;
+	background-color: #f1f5f9 !important;
+	border: 1.5px dashed #cbd5e1 !important;
+	color: #1e293b !important;
+	opacity: 1 !important;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
 }
 
 .wcwp-btn-wrap a.wcwp-btn-outline.is-offline {
-	background: #f3f4f6 !important;
-	background-color: #f3f4f6 !important;
-	border-color: #9ca3af !important;
-	color: #6b7280 !important;
-	opacity: 0.9 !important;
+	background: rgba(248, 250, 252, 0.9) !important;
+	background-color: rgba(248, 250, 252, 0.9) !important;
+	border: 1.5px dashed #94a3b8 !important;
+	color: #334155 !important;
+	opacity: 1 !important;
 	box-shadow: none !important;
 }
 
 .wcwp-btn-wrap a.wcwp-btn.is-offline:hover {
-	background: #6b7280 !important;
-	background-color: #6b7280 !important;
-	border-color: #6b7280 !important;
-	color: #ffffff !important;
-	opacity: 0.95 !important;
+	background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+	background-color: #e2e8f0 !important;
+	border-color: #94a3b8 !important;
+	color: #0f172a !important;
+	transform: translateY(-1px) !important;
+}
+
+.wcwp-btn-wrap a.wcwp-btn.is-offline .wcwp-btn-agent-header {
+	color: #475569 !important;
+	opacity: 1 !important;
+}
+
+.wcwp-btn-wrap a.wcwp-btn.is-offline .wcwp-btn-label {
+	color: #1e293b !important;
+}
+
+.wcwp-btn-wrap a.wcwp-btn.is-offline .wcwp-btn-status-badge {
+	background: #fef3c7 !important;
+	color: #92400e !important;
+	border: 1px solid #fde68a !important;
+}
+
+.wcwp-btn-wrap a.wcwp-btn.is-offline .wcwp-btn-countdown {
+	color: #64748b !important;
+	opacity: 1 !important;
+}
+
+.wcwp-btn-wrap a.wcwp-btn.is-offline .wcwp-btn-avatar-initial {
+	background: #e2e8f0 !important;
+	color: #475569 !important;
+	border-color: #cbd5e1 !important;
 }
 
 .wcwp-btn-wrap .wcwp-btn-icon {
@@ -644,8 +678,9 @@
 }
 
 .wcwp-btn-wrap a.wcwp-btn.is-offline .wcwp-btn-icon img {
-	filter: grayscale(85%) !important;
-	opacity: 0.88 !important;
+	filter: grayscale(55%) !important;
+	opacity: 0.9 !important;
+	border-color: #cbd5e1 !important;
 }
 
 .wcwp-btn-wrap .wcwp-btn-avatar-initial {
@@ -787,4 +822,73 @@
 	#wcwp-widget.wcwp-widget button.wcwp-bubble-label {
 		display: none !important;
 	}
+}
+
+/* Alerta visual cuando el usuario hace clic en un agente Offline */
+#wcwp-offline-alert.wcwp-offline-alert {
+	position: fixed !important;
+	inset: 0 !important;
+	z-index: 2147483000 !important;
+	background: rgba(15, 23, 42, 0.48) !important;
+	backdrop-filter: blur(2px) !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	padding: 16px !important;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+	animation: wcwp-fade-up 0.2s ease-out !important;
+}
+
+#wcwp-offline-alert.wcwp-offline-alert .wcwp-offline-card {
+	width: 100% !important;
+	max-width: 380px !important;
+	background: #ffffff !important;
+	color: #1e293b !important;
+	border-radius: 16px !important;
+	padding: 22px 24px !important;
+	box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25) !important;
+	text-align: center !important;
+}
+
+#wcwp-offline-alert.wcwp-offline-alert .wcwp-offline-icon {
+	width: 48px !important;
+	height: 48px !important;
+	border-radius: 50% !important;
+	background: #fef3c7 !important;
+	color: #d97706 !important;
+	margin: 0 auto 12px !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+}
+
+#wcwp-offline-alert.wcwp-offline-alert .wcwp-offline-title {
+	margin: 0 0 8px !important;
+	font-size: 17px !important;
+	font-weight: 700 !important;
+	color: #0f172a !important;
+}
+
+#wcwp-offline-alert.wcwp-offline-alert .wcwp-offline-text {
+	margin: 0 0 18px !important;
+	font-size: 14px !important;
+	line-height: 1.5 !important;
+	color: #475569 !important;
+}
+
+#wcwp-offline-alert.wcwp-offline-alert button.wcwp-offline-close {
+	appearance: none !important;
+	background: #0f172a !important;
+	color: #ffffff !important;
+	border: 0 !important;
+	border-radius: 999px !important;
+	padding: 10px 24px !important;
+	font-size: 13.5px !important;
+	font-weight: 600 !important;
+	cursor: pointer !important;
+	text-transform: none !important;
+}
+
+#wcwp-offline-alert.wcwp-offline-alert button.wcwp-offline-close:hover {
+	background: #334155 !important;
 }

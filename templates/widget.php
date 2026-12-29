@@ -93,7 +93,9 @@ $inline_vars  = sprintf(
 					        data-phone="<?php echo esc_attr( (string) $agent['wa_phone'] ); ?>"
 					        data-message="<?php echo esc_attr( (string) $agent['resolved_message'] ); ?>"
 					        data-wa-url="<?php echo esc_url( (string) $agent['wa_url'] ); ?>"
-					        data-prechat="<?php echo ! empty( $agent['use_prechat'] ) ? '1' : '0'; ?>">
+					        data-prechat="<?php echo ! empty( $agent['use_prechat'] ) ? '1' : '0'; ?>"
+					        data-online="<?php echo $is_online ? '1' : '0'; ?>"
+					        data-next-ts="<?php echo (int) $next_ts; ?>">
 						<span class="wcwp-agent-avatar">
 							<?php if ( ! empty( $agent['avatar_url'] ) ) : ?>
 								<img src="<?php echo esc_url( (string) $agent['avatar_url'] ); ?>" alt="<?php echo esc_attr( (string) $agent['name'] ); ?>" width="44" height="44" loading="lazy" decoding="async">
